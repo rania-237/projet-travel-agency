@@ -1,0 +1,3110 @@
+{
+  "info": {
+    "_postman_id": "709b945d-b769-4230-8e66-e5603beeb0cf",
+    "name": "Travel Agency API - Mini-projet",
+    "description": "Collection de tests de l'API REST Travel Agency (Rania Chorbene). A executer dans l'ordre T01 -> T83 sur une base H2 fraichement demarree.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Destinations",
+      "item": [
+        {
+          "name": "T01 - Créer une destination (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pays\": \"Tunisie\",\n  \"ville\": \"Djerba\",\n  \"description\": \"Ile du sud tunisien : plages et soleil toute l'annee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"destinationId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T02 - Créer une 2e destination (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pays\": \"France\",\n  \"ville\": \"Paris\",\n  \"description\": \"Ville lumiere, tours et musees\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"destination2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T03 - Lister les destinations (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T04 - Consulter une destination (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/{{destinationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "{{destinationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05 - Consulter une destination inexistante (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T06 - Rechercher par pays (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/search?pays=tunisie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "pays",
+                  "value": "tunisie"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T07 - Rechercher sans paramètre pays (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "search"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T08 - Modifier une destination (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/{{destinationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "{{destinationId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pays\": \"Tunisie\",\n  \"ville\": \"Djerba\",\n  \"description\": \"Ile de Djerba : plages, souks et patrimoine\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T09 - Modifier une destination inexistante (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pays\": \"Tunisie\",\n  \"ville\": \"Tunis\",\n  \"description\": \"Test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T10 - Créer une destination sans pays (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pays\": \"\",\n  \"ville\": \"Rome\",\n  \"description\": \"Pays manquant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11 - Supprimer une destination sans voyage (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/{{destination2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "{{destination2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Corps de reponse vide\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T39 - Voyages d'une destination (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/{{destinationId}}/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "{{destinationId}}",
+                "voyages"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T40 - Voyages d'une destination inexistante (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/9999/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "9999",
+                "voyages"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T41 - Supprimer une destination utilisée par un voyage (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations/{{destinationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations",
+                "{{destinationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Clients",
+      "item": [
+        {
+          "name": "T12 - Créer un client (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Chorbene\",\n  \"prenom\": \"Rania\",\n  \"email\": \"rania.chorbene@example.com\",\n  \"telephone\": \"+216 20 123 456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"clientId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13 - Créer un 2e client (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Ali\",\n  \"prenom\": \"Sami\",\n  \"email\": \"sami.benali@example.com\",\n  \"telephone\": \"+216 22 000 111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"client2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14 - Lister les clients (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T15 - Consulter un client (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T16 - Consulter un client inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T17 - Rechercher par nom (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/search?nom=chorbene",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "chorbene"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T18 - Rechercher par nom sans paramètre (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "search"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T19 - Créer un client avec un email déjà utilisé (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Autre\",\n  \"prenom\": \"Personne\",\n  \"email\": \"rania.chorbene@example.com\",\n  \"telephone\": \"+216 99 999 999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T20 - Créer un client sans nom (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"prenom\": \"Test\",\n  \"email\": \"sans.nom@example.com\",\n  \"telephone\": \"+216 11 111 111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T21 - Modifier un client (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Chorbene\",\n  \"prenom\": \"Rania\",\n  \"email\": \"rania.chorbene@example.com\",\n  \"telephone\": \"+216 55 123 456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T22 - Modifier un client avec l'email d'un autre (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Chorbene\",\n  \"prenom\": \"Rania\",\n  \"email\": \"sami.benali@example.com\",\n  \"telephone\": \"+216 55 123 456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T23 - Modifier un client inexistant (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Fantome\",\n  \"prenom\": \"Client\",\n  \"email\": \"fantome@example.com\",\n  \"telephone\": \"+216 00 000 000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T24 - Supprimer un client sans réservation (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{client2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{client2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Corps de reponse vide\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T58 - Réservations d'un client (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}",
+                "reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T59 - Réservations d'un client inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/9999/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "9999",
+                "reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T62 - Supprimer un client ayant des réservations (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{clientId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Voyages",
+      "item": [
+        {
+          "name": "T25 - Créer un voyage (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Sejour detente a Djerba\",\n  \"dateDepart\": \"2027-06-10\",\n  \"dateRetour\": \"2027-06-17\",\n  \"prix\": 1200,\n  \"placesDisponibles\": 10,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"voyageId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T26 - Créer un 2e voyage (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Voyage a supprimer\",\n  \"dateDepart\": \"2027-07-01\",\n  \"dateRetour\": \"2027-07-05\",\n  \"prix\": 800,\n  \"placesDisponibles\": 5,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"voyage2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T27 - Lister les voyages (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T28 - Consulter un voyage (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyageId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T29 - Consulter un voyage inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T30 - Rechercher par prix maximum (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/search/prix?prixMax=1500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "search",
+                "prix"
+              ],
+              "query": [
+                {
+                  "key": "prixMax",
+                  "value": "1500"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T31 - Rechercher par destination (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/search/destination?destinationId={{destinationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "search",
+                "destination"
+              ],
+              "query": [
+                {
+                  "key": "destinationId",
+                  "value": "{{destinationId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T32 - Rechercher par destination inexistante (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/search/destination?destinationId=9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "search",
+                "destination"
+              ],
+              "query": [
+                {
+                  "key": "destinationId",
+                  "value": "9999"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T33 - Rechercher par prix sans paramètre (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/search/prix",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "search",
+                "prix"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T34 - Créer un voyage avec des dates incohérentes (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Voyage invalide\",\n  \"dateDepart\": \"2027-08-10\",\n  \"dateRetour\": \"2027-08-01\",\n  \"prix\": 900,\n  \"placesDisponibles\": 5,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T35 - Créer un voyage pour une destination inexistante (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Voyage sans destination\",\n  \"dateDepart\": \"2027-08-10\",\n  \"dateRetour\": \"2027-08-17\",\n  \"prix\": 900,\n  \"placesDisponibles\": 5,\n  \"destinationId\": 9999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T36 - Modifier un voyage (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyageId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Sejour detente et decouverte a Djerba\",\n  \"dateDepart\": \"2027-06-10\",\n  \"dateRetour\": \"2027-06-17\",\n  \"prix\": 1200,\n  \"placesDisponibles\": 10,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T37 - Modifier un voyage inexistant (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Fantome\",\n  \"dateDepart\": \"2027-06-10\",\n  \"dateRetour\": \"2027-06-17\",\n  \"prix\": 1000,\n  \"placesDisponibles\": 10,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T38 - Supprimer un voyage sans réservation (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyage2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyage2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Corps de reponse vide\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T60 - Réservations d'un voyage (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyageId}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyageId}}",
+                "reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T61 - Réservations d'un voyage inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/9999/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "9999",
+                "reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T63 - Supprimer un voyage ayant des réservations (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyageId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T64 - Réduire les places sous le nombre déjà réservé (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/voyages/{{voyageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "voyages",
+                "{{voyageId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Sejour detente et decouverte a Djerba\",\n  \"dateDepart\": \"2027-06-10\",\n  \"dateRetour\": \"2027-06-17\",\n  \"prix\": 1200,\n  \"placesDisponibles\": 2,\n  \"destinationId\": {{destinationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Reservations",
+      "item": [
+        {
+          "name": "T42 - Créer une réservation (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"reservationId\", pm.response.json().id);",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json().statut).to.eql(\"CONFIRMEE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T43 - Créer une 2e réservation (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"reservation2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T44 - Lister les réservations (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T45 - Consulter une réservation (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T46 - Consulter une réservation inexistante (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T47 - Rechercher par statut (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/search?statut=CONFIRMEE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "CONFIRMEE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T48 - Rechercher avec un statut invalide (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/search?statut=XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "XYZ"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T49 - Réserver plus de places que disponibles (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 11\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T50 - Réserver pour un client inexistant (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": 9999,\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T51 - Réserver avec 0 personne (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T52 - Modifier une réservation (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T53 - Modifier une réservation inexistante (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T54 - Annuler une réservation (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservation2Id}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservation2Id}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json().statut).to.eql(\"ANNULEE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T55 - Annuler une réservation déjà annulée (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservation2Id}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservation2Id}}",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T56 - Annuler une réservation inexistante (404)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/9999/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "9999",
+                "annuler"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T57 - Modifier une réservation annulée (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservation2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservation2Id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"voyageId\": {{voyageId}},\n  \"nombrePersonnes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T78 - Paiements d'une réservation (depuis /reservations) (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "paiements"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T79 - Paiements d'une réservation inexistante (depuis /reservations) (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/9999/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "9999",
+                "paiements"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T80 - Supprimer une réservation ayant des paiements (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T83 - Supprimer une réservation sans paiement (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservation2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservation2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Corps de reponse vide\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 - Paiements",
+      "item": [
+        {
+          "name": "T65 - Créer un paiement partiel (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": 1000,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"paiementId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T66 - Créer un 2e paiement (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": 600,\n  \"methode\": \"VIREMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.set(\"paiement2Id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T67 - Lister les paiements (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Contenu de la reponse conforme\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T68 - Consulter un paiement (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/{{paiementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "{{paiementId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T69 - Consulter un paiement inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T70 - Paiements d'une réservation (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/reservation/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "reservation",
+                "{{reservationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T71 - Paiements d'une réservation inexistante (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/reservation/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "reservation",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T72 - Créer un paiement de montant négatif (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": -50,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T73 - Payer plus que le total de la réservation (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": 5000,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T74 - Payer une réservation inexistante (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": 9999,\n  \"montant\": 100,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T75 - Payer une réservation annulée (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservation2Id}},\n  \"montant\": 100,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T76 - Modifier un paiement (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/{{paiement2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "{{paiement2Id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": 700,\n  \"methode\": \"VIREMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La reponse est du JSON\", function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T77 - Modifier un paiement inexistant (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": {{reservationId}},\n  \"montant\": 100,\n  \"methode\": \"CARTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T81 - Supprimer un paiement (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/{{paiement2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "{{paiement2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Corps de reponse vide\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T82 - Supprimer un paiement déjà supprimé (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/paiements/{{paiement2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "paiements",
+                "{{paiement2Id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP attendu : 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Le corps JSON contient un message d'erreur\", function () { pm.expect(pm.response.json()).to.have.property(\"erreur\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "destinationId",
+      "value": ""
+    },
+    {
+      "key": "destination2Id",
+      "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": ""
+    },
+    {
+      "key": "client2Id",
+      "value": ""
+    },
+    {
+      "key": "voyageId",
+      "value": ""
+    },
+    {
+      "key": "voyage2Id",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "reservation2Id",
+      "value": ""
+    },
+    {
+      "key": "paiementId",
+      "value": ""
+    },
+    {
+      "key": "paiement2Id",
+      "value": ""
+    }
+  ]
+}
